@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 from tensorflow.keras.models import load_model
 
-from preprocess import preprocess_image
+from .preprocess import preprocess_image
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -13,19 +13,6 @@ EMNIST_MODEL_PATH = BASE_DIR / "models" / "emnist_cnn.keras"
 EMNIST_LABELS = [chr(i) for i in range(65, 91)]
 
 _model_cache = {}
-
-
-from pathlib import Path
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-
-print("BASE_DIR =", BASE_DIR)
-
-print("Models folder exists:", (BASE_DIR / "models").exists())
-
-print("EMNIST path:", BASE_DIR / "models" / "emnist_cnn.keras")
-
-print("EMNIST exists:", (BASE_DIR / "models" / "emnist_cnn.keras").exists())
 
 
 def get_model(model_path):
