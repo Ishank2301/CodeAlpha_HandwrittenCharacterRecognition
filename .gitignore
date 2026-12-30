@@ -94,3 +94,4 @@ htmlcov/
 # Streamlit Cache
 
 .streamlit/cache/
+/application.sqlite3*
