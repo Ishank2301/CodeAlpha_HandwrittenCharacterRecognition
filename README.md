@@ -18,7 +18,7 @@ For hosting, build `Dockerfile.service` and mount a writable persistent volume a
 
 The previous Pages link below serves the static version. It is separate from the server build.
 
-**[Static version](https://ishank2301.github.io/CodeAlpha_HandwrittenCharacterRecognition/)**
+**Local offline edition**
 
 Use the browser digit pad without uploading images or configuring environment variables. Serve `web/` with `python -m http.server 8000 --directory web`. To retrain this lightweight model, install scikit-learn and run `python train_demo.py`. The browser uses logistic regression on the [scikit-learn digits dataset](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html) from UCI. Its example is a held-out seven. The separate TensorFlow app requires the MNIST and EMNIST checkpoints produced by the notebooks.
 
