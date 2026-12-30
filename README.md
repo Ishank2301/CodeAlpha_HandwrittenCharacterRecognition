@@ -1,6 +1,12 @@
 # ✍️ Handwritten Character Recognition using CNN
 
-## Server deployment
+**[Live application](https://ishank-digit-reader.vercel.app/)** · [Database health](https://ishank-digit-reader.vercel.app/api/health)
+
+The production client calls FastAPI on its own HTTPS origin. It reads the indexed trained model from an immutable SQLite database. The hosted release stores no submissions or predictions. Refresh the database by rebuilding the release when the source changes. No environment credentials are needed.
+
+Install `requirements-api.txt`, run `python prepare_release.py ../server-release` with a new destination, then run `python -m uvicorn main:app` from that directory to preview. Deploy only that directory to the existing Vercel project. The database, client and API ship together.
+
+## Self-hosted service
 
 Only 64 downsampled pixel intensities go to the Python digits classifier. This uses the exported scikit-learn model. It does not serve the separate TensorFlow networks. SQLite stores daily totals for up to 31 days. It does not store individual requests or responses.
 
@@ -12,7 +18,7 @@ For hosting, build `Dockerfile.service` and mount a writable persistent volume a
 
 The previous Pages link below serves the static version. It is separate from the server build.
 
-**[Live Demo](https://ishank2301.github.io/CodeAlpha_HandwrittenCharacterRecognition/)**
+**[Static version](https://ishank2301.github.io/CodeAlpha_HandwrittenCharacterRecognition/)**
 
 Use the browser digit pad without uploading images or configuring environment variables. Serve `web/` with `python -m http.server 8000 --directory web`. To retrain this lightweight model, install scikit-learn and run `python train_demo.py`. The browser uses logistic regression on the [scikit-learn digits dataset](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html) from UCI. Its example is a held-out seven. The separate TensorFlow app requires the MNIST and EMNIST checkpoints produced by the notebooks.
 
