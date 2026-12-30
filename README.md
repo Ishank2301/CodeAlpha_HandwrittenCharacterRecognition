@@ -1,6 +1,6 @@
 # ✍️ Handwritten Character Recognition using CNN
 
-**[Live application](https://ishank-digit-reader.vercel.app/)** · [Database health](https://ishank-digit-reader.vercel.app/api/health)
+**[Live Demo](https://ishank-digit-reader.vercel.app/)** · [Database health](https://ishank-digit-reader.vercel.app/api/health)
 
 The production client calls FastAPI on its own HTTPS origin. It reads the indexed trained model from an immutable SQLite database. The hosted release stores no submissions or predictions. Refresh the database by rebuilding the release when the source changes. No environment credentials are needed.
 
