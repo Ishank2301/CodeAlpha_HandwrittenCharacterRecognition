@@ -6,6 +6,15 @@ The production client calls FastAPI on its own HTTPS origin. It reads the indexe
 
 Install `requirements-api.txt`, run `python prepare_release.py ../server-release` with a new destination, then run `python -m uvicorn main:app` from that directory to preview. Deploy only that directory to the existing Vercel project. The database, client and API ship together.
 
+## Next-stage engineering plan
+
+[Engineering roadmap](ROADMAP.md) · Planned work in delivery order
+
+1. Validate digit preprocessing, model dimensions and drawing resets.
+2. Build and test both immutable and writable SQLite services.
+3. Compare canvas accuracy and latency with the offline model.
+4. Gate handwritten letters on a separately validated model.
+
 ## Self-hosted service
 
 Only 64 downsampled pixel intensities go to the Python digits classifier. This uses the exported scikit-learn model. It does not serve the separate TensorFlow networks. SQLite stores daily totals for up to 31 days. It does not store individual requests or responses.
@@ -16,7 +25,7 @@ For hosting, build `Dockerfile.service` and mount a writable persistent volume a
 
 ## Legacy browser version and training notes
 
-The previous Pages link below serves the static version. It is separate from the server build.
+The former Pages address redirects to the hosted service. Run the older offline client locally from `web/`.
 
 **Local offline edition**
 
@@ -38,7 +47,7 @@ The system can be extended to recognize complete words and sentences using seque
 To build a robust handwritten character recognition system capable of:
 
 * Recognizing handwritten digits (0-9)
-* Recognizing handwritten alphabets (A-Z, a-z)
+* Recognizing individual letters mapped to uppercase A–Z in the local EMNIST application
 * Predicting characters from uploaded images
 * Demonstrating predictions through an interactive Streamlit application
 
@@ -46,7 +55,7 @@ To build a robust handwritten character recognition system capable of:
 
 ## 🧠 Model Architecture
 
-The project uses a Convolutional Neural Network (CNN) consisting of:
+The notebook experiments cover the following CNN components. The deployed digit reader uses logistic regression.
 
 * Convolution Layers
 * ReLU Activation
@@ -131,47 +140,19 @@ Dataset Sources:
 
 ## 📂 Project Structure
 
-```text
-Handwritten-Character-Recognition/
-│
-├── data/
-│   ├── raw/
-│   └── processed/
-│
-├── notebooks/
-│   ├── EDA.ipynb
-│   └── Training.ipynb
-│
-├── models/
-│   └── handwritten_characters_cnn.keras
-│
-├── src/
-│   ├── preprocess.py
-│   ├── train.py
-│   ├── predict.py
-│   └── utils.py
-│
-├── app.py
-│
-├── images/
-│   ├── demo.png
-│   └── architecture.png
-│
-├── requirements.txt
-├── README.md
-└── .gitignore
-```
-
----
+- `train_demo.py` fits the 8 × 8 digit model and exports `web/model.json`.
+- `prepare_release.py` packages the API and client for Vercel.
+- `notebooks/MNIST.ipynb` and `notebooks/EMNIST.ipynb` cover the separate CNN experiments.
+- `app.py` and `src/predict.py` provide Streamlit inference when local checkpoints exist.
 
 ## ⚙️ Installation
 
 Clone Repository
 
 ```bash
-git clone https://github.com/yourusername/Handwritten-Character-Recognition.git
+git clone https://github.com/Ishank2301/CodeAlpha_HandwrittenCharacterRecognition.git
 
-cd Handwritten-Character-Recognition
+cd CodeAlpha_HandwrittenCharacterRecognition
 ```
 
 Create Virtual Environment
@@ -204,43 +185,9 @@ pip install -r requirements.txt
 
 ## 🚀 Training
 
-```bash
-python src/train.py
-```
+For the hosted digit pad run `python train_demo.py` and rebuild the release in a new directory. The script uses the scikit-learn digits dataset and checks held-out accuracy.
 
-For local training in VS Code on Windows:
-
-```bash
-python -m venv myenv
-myenv\Scripts\activate
-pip install -r requirements.txt
-python src/train.py
-```
-
-The first run downloads and prepares MNIST digits and `emnist/letters`
-automatically inside `data/raw/`. You do not need to download either dataset
-manually. The best model is saved as `models/handwritten_characters_cnn.keras`.
-
-To test one image or launch the local web app:
-
-```bash
-python src/predict.py path\to\character.png
-streamlit run app.py
-```
-
-or train directly using:
-
-* Google Colab
-* Kaggle Notebook
-* VS Code Jupyter
-
-The trained model will be saved inside:
-
-```text
-models/handwritten_characters_cnn.keras
-```
-
----
+For local CNN experiments use the MNIST and EMNIST notebooks. Export compatible Keras checkpoints to `models/mnist_cnn.keras` and `models/emnist_cnn.keras` respectively. Verify class order and preprocessing against `src/predict.py` before starting Streamlit. Neither checkpoint is bundled with the repository.
 
 ## 🖥️ Running Streamlit App
 
@@ -265,14 +212,7 @@ Features:
 * F1 Score
 * Confusion Matrix
 
-Expected Performance:
-
-| Dataset | Accuracy |
-| ------- | -------- |
-| MNIST   | 98%+     |
-| EMNIST  | 90–95%   |
-
----
+Record the actual held-out result for each checkpoint. The CNN experiments and the hosted digit pad use different input dimensions and evaluation sets.
 
 ## 🔮 Future Improvements
 
