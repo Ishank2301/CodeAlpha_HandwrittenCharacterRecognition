@@ -5,14 +5,24 @@ let current
 async function predict(input, format) {
   current?.abort()
   const signal = (current = new AbortController()).signal
+  const timeout = setTimeout(() => {
+    if (!signal.aborted) {
+      current.abort()
+      result.textContent = 'Request timed out. Please retry.'
+    }
+  }, 15000)
   result.textContent = 'Classifying…'
   try {
     const res = await fetch('/api/predict', {method:'POST', headers:{'Content-Type':'application/json'},body:JSON.stringify(input),signal})
+    if (signal.aborted) return
     if (res.status === 422) { result.textContent = 'Check the input and try again.'; return }
     if (!res.ok) throw Error()
-    result.textContent = format(await res.json())
+    const payload = await res.json()
+    if (!signal.aborted) result.textContent = format(payload)
   } catch {
     if (!signal.aborted) result.textContent = 'Classifier unavailable. Please try again.'
+  } finally {
+    clearTimeout(timeout)
   }
 }
   const pad = el("pad"), ctx = pad.getContext("2d", {willReadFrequently:true});
@@ -31,7 +41,12 @@ async function predict(input, format) {
     current?.abort(); result.textContent = "";
   };
   pad.onpointermove = e => {
-    if (pad.hasPointerCapture(e.pointerId)) { ctx.lineTo(...point(e)); ctx.stroke(); }
+    if (pad.hasPointerCapture(e.pointerId)) {
+      current?.abort();
+      result.textContent = "";
+      ctx.lineTo(...point(e));
+      ctx.stroke();
+    }
   };
   el("clear").onclick = clear;
   el("run").onclick = () => {
@@ -40,6 +55,7 @@ async function predict(input, format) {
     for (let i=0; i<65536; i++) {
       features[Math.floor(i/8192)*8 + Math.floor(i%256/32)] += pixels[4*i+3]/(255*1024);
     }
-    if (!features.some(v => v > .05)) { result.textContent = "Draw a digit first."; return; }
+    // Normalize each 32×32 cell to [0,1], the scale of load_digits / 16.
+    if (!features.some(v => v > 0)) { result.textContent = "Draw a digit first."; return; }
     predict({features:Array.from(features)}, r => 'Prediction '+r.label+' · model score '+Math.round(100*r.score)+'%')
   }

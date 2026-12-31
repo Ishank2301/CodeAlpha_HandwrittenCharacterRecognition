@@ -9,11 +9,19 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
 ROOT = Path(__file__).resolve().parent
 DB = Path(os.environ.get("APP_DB", ROOT / "application.sqlite3"))
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_payload(request, error):
+    # Framework validation details can include a complete copy of the input.
+    return JSONResponse({"detail": "Invalid request body"}, status_code=422)
 
 
 def connect():
@@ -49,22 +57,28 @@ def record():
         db.execute("DELETE FROM activity WHERE day < date('now', '-30 days')")
 
 
+from model_schema import validate_model
+
 model = json.loads((ROOT / "web/model.json").read_text(encoding="utf-8"))
 
 
+validate_model(model)
+
+
 class Request(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
     features: list[float] = Field(min_length=64, max_length=64)
 
 
 @app.post("/api/predict")
 def predict(data: Request):
     x = data.features
-    if any(not math.isfinite(v) or v < 0 or v > 1.001 for v in x):
+    if any(not math.isfinite(v) or v < 0 or v > 1.0 for v in x):
         raise HTTPException(422, "Invalid features")
     if not any(x):
         raise HTTPException(422, "Missing features")
-    scores = [bias + sum(w * v for w, v in zip(weights, x))
-              for weights, bias in zip(model["weights"], model["bias"])]
+    scores = [bias + sum(w * v for w, v in zip(weights, x, strict=True))
+              for weights, bias in zip(model["weights"], model["bias"], strict=True)]
     top = max(scores)
     probability = 1 / sum(math.exp(s - top) for s in scores)
     record()

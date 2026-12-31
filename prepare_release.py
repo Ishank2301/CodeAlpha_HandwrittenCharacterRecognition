@@ -1,16 +1,19 @@
 import os, sys, shutil, sqlite3, tempfile, subprocess, json
 from pathlib import Path
 
+from model_schema import validate_model
+
 src = Path(__file__).resolve().parent
 out = Path(sys.argv[1]).resolve()
+model = json.loads((src/"web/model.json").read_text(encoding="utf8"))
+validate_model(model)
 out.mkdir(exist_ok=False, parents=True)
 shutil.copytree(src/'client',out/'client')
 shutil.copyfile(src/'requirements-api.txt',out/'requirements.txt')
 db = out/'catalog.db'
 code = (src/'service.py').read_text(encoding='utf8')
-code = code.replace('return sqlite3.connect(DB, timeout=10)', 'return sqlite3.connect("file:" + str(ROOT / "catalog.db") + "?immutable=1&mode=ro", uri=True)')
+code = code.replace('return sqlite3.connect(DB, timeout=10)', 'return sqlite3.connect((ROOT / "catalog.db").as_uri() + "?immutable=1&mode=ro", uri=True)')
 # Store trained coefficients in indexed SQL tables. Never store individual submissions.
-model = json.loads((src/"web/model.json").read_text(encoding="utf8"))
 conn = sqlite3.connect(db)
 with conn:
     conn.execute("CREATE TABLE model (id INTEGER PRIMARY KEY, bias REAL NOT NULL)")
