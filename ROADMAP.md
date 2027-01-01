@@ -12,10 +12,12 @@ The phases below are planned. Each exit check must pass before the next phase. P
 
 **Align drawing, training and scoring**
 
-- [ ] Check `client/app.js` against the 8 × 8 normalization in `train_demo.py`. Cover blank input, a single stroke, edge strokes, a cleared pad and rapid redraws. Cancel stale predictions when the canvas changes.
-- [ ] Validate ten weight rows of length 64 and ten finite biases before packaging. `service.py` uses paired iteration over weights and inputs, so an incomplete row could silently shorten the computation.
+- [x] Check `client/app.js` against the 8 × 8 normalization in `train_demo.py`. Cover blank input, a single stroke, edge strokes, a cleared pad and rapid redraws. Cancel stale predictions when the canvas changes.
+- [x] Validate ten weight rows of length 64 and ten finite biases before packaging. `service.py` uses paired iteration over weights and inputs, so an incomplete row could silently shorten the computation.
 
 **Exit check** — Exercise both self-hosted and packaged `/api/predict` routes. Reject blank or malformed features, verify the held-out seven and match the reference top class for a frozen set spanning all ten digits.
+
+**Phase 1 verification** — Validated digit model dimensions and preprocessing and protected drawing results from stale input. Source and packaged contracts, API smoke tests and live Chrome.
 
 ## Phase 2 · Production infrastructure and CI/CD
 
