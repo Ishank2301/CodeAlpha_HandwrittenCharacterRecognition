@@ -256,3 +256,9 @@ Ishank Mishra
 Machine Learning | Deep Learning | AI Enthusiast
 
 If you found this project useful, consider giving it a ⭐ on GitHub.
+
+## Container release
+
+Run `docker compose --profile activity --profile immutable up --build --wait` with BuildKit. Port 8000 uses a named volume for daily counts only. Port 8001 runs a read-only indexed model with no activity storage. Both run as UID 10001. Use `python check_browser.py http://127.0.0.1:8001` with Playwright and Chrome. Stop with `docker compose --profile activity --profile immutable down`. Add `-v` only to discard a disposable test volume.
+
+Push and pull requests run CI in GitHub Actions. To publish from the default branch, protect the production environment with reviewers, set VERCEL_TOKEN as a secret and VERCEL_ORG_ID and VERCEL_PROJECT_ID as environment variables, then manually dispatch Verify release. This builds a fresh allowlisted directory and checks Vercel preview health before production. Keep the client and SQLite catalog together. If a prediction or health probe fails, use Vercel rollback to restore the previous deployment.

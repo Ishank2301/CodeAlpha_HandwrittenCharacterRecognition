@@ -2,12 +2,13 @@
 import json
 import math
 import os
-import re
+from catalog_storage import load
+from model_schema import validate_model
 import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, ConfigDict
 from fastapi.exceptions import RequestValidationError
@@ -38,31 +39,34 @@ def script():
     return FileResponse(ROOT / "client/app.js")
 
 
-with closing(connect()) as db, db:
-    db.execute("CREATE TABLE IF NOT EXISTS activity (day TEXT PRIMARY KEY, completed INTEGER NOT NULL)")
+CATALOG = ROOT / "catalog.db"
+IMMUTABLE = CATALOG.exists()
+if IMMUTABLE:
+    model = load(CATALOG)
+else:
+    model = json.loads((ROOT / "web/model.json").read_text(encoding="utf-8"))
+    validate_model(model)
+    with closing(connect()) as db, db:
+        db.execute("CREATE TABLE IF NOT EXISTS activity (day TEXT PRIMARY KEY, completed INTEGER NOT NULL)")
 
 
 @app.get("/api/health")
 def health():
-    with closing(connect()) as db:
-        db.execute("SELECT day FROM activity LIMIT 1").fetchone()
+    if IMMUTABLE:
+        load(CATALOG)
+    else:
+        with closing(connect()) as db:
+            db.execute("SELECT day FROM activity LIMIT 1").fetchone()
     return {"status": "ok", "database": "connected"}
 
 
 def record():
-    # Only a daily total is retained. Never store a message, sketch, feature vector or prediction.
+    if IMMUTABLE:
+        return
     with closing(connect()) as db, db:
         db.execute("""INSERT INTO activity VALUES (date('now'), 1)
                    ON CONFLICT(day) DO UPDATE SET completed = completed + 1""")
         db.execute("DELETE FROM activity WHERE day < date('now', '-30 days')")
-
-
-from model_schema import validate_model
-
-model = json.loads((ROOT / "web/model.json").read_text(encoding="utf-8"))
-
-
-validate_model(model)
 
 
 class Request(BaseModel):

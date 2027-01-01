@@ -23,10 +23,12 @@ The phases below are planned. Each exit check must pass before the next phase. P
 
 **Exercise both storage modes**
 
-- [ ] Convert `Dockerfile.service` to a multi-stage build with a wheel builder and a non-root runtime. Use Docker Compose profiles for the mounted activity volume and the immutable output of `prepare_release.py`.
-- [ ] In GitHub Actions run Ruff, `python test_service.py` with HTTPX installed and a headless drawing test. Replace source-string substitutions in `prepare_release.py` with a tested storage adapter so release generation fails on incompatible schemas.
+- [x] Convert `Dockerfile.service` to a multi-stage build with a wheel builder and a non-root runtime. Use Docker Compose profiles for the mounted activity volume and the immutable output of `prepare_release.py`.
+- [x] In GitHub Actions run Ruff, `python test_service.py` with HTTPX installed and a headless drawing test. Replace source-string substitutions in `prepare_release.py` with a tested storage adapter so release generation fails on incompatible schemas.
 
 **Exit check** — Deploy the generated directory to Vercel preview. Verify health, a known digit and no database writes. Revert the complete release if the client and model disagree. Keep the writable Docker volume out of Vercel.
+
+**Phase 2 delivery** — See [container release](README.md#container-release) for reproducible checks, deployment gates and rollback.
 
 ## Phase 3 · Observability and benchmarking
 
